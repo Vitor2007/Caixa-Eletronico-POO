@@ -109,7 +109,7 @@ private:
     double taxaJuros;
 
 public:
-    ContaPoupanca(const string& numero, const string& titular, double taxaJuros)
+    ContaPoupanca(const string& numero, const string& titular, double taxaJuros = 0.025)
         : Conta(numero, titular), taxaJuros(taxaJuros) {}
 
     bool sacar(double valor) override {
@@ -213,7 +213,6 @@ int main() {
             }
             case 2: {
                 string numero, titular;
-                double taxaPercentual;
                 cout << "Numero da conta: ";
                 getline(cin, numero);
                 if (buscarConta(contas, numero) != nullptr) {
@@ -222,12 +221,9 @@ int main() {
                 }
                 cout << "Nome do titular: ";
                 getline(cin, titular);
-                cout << "Taxa de juros (% ao periodo, ex: 2.5): ";
-                cin >> taxaPercentual;
-                limparEntrada();
 
-                contas.push_back(new ContaPoupanca(numero, titular, taxaPercentual / 100.0));
-                cout << "Conta Poupanca cadastrada com sucesso!\n";
+                contas.push_back(new ContaPoupanca(numero, titular));
+                cout << "Conta Poupanca cadastrada com sucesso (taxa padrao de 2.5%)!\n";
                 break;
             }
             case 3: {
