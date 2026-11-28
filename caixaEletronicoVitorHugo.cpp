@@ -103,3 +103,16 @@ public:
         cout << " | Cheque Especial: R$ " << limiteChequeEspecial << "\n";
     }
 };
+void limparEntrada() {
+    cin.clear();
+    cin.ignore(10000, '\n');
+}
+
+Conta* buscarConta(const vector<Conta*>& contas, const string& numero) {
+    for (size_t i = 0; i < contas.size(); ++i) {
+        if (contas[i]->getNumero() == numero) {
+            return contas[i];
+        }
+    }
+    return nullptr;
+}
