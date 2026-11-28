@@ -11,17 +11,22 @@ private:
     double saldo;
     vector<string> historico;
 
-    void registrarTransacao(const string& descricao) {
+protected:
+    void adicionarHistorico(const string& descricao) {
         historico.push_back(descricao);
+    }
+
+    void definirSaldo(double novoSaldo) {
+        saldo = novoSaldo;
     }
 
 public:
     Conta(const string& numero, const string& titular, double saldoInicial = 0.0)
         : numero(numero), titular(titular), saldo(saldoInicial) {
         if (saldoInicial > 0.0) {
-            registrarTransacao("Abertura de conta com saldo inicial: R$ " + to_string(saldoInicial));
+            adicionarHistorico("Abertura de conta com saldo inicial: R$ " + to_string(saldoInicial));
         } else {
-            registrarTransacao("Abertura de conta.");
+            adicionarHistorico("Abertura de conta.");
         }
     }
 
@@ -36,7 +41,7 @@ public:
             return;
         }
         saldo += valor;
-        registrarTransacao("Deposito: +R$ " + to_string(valor) + " | Saldo: R$ " + to_string(saldo));
+        adicionarHistorico("Deposito: +R$ " + to_string(valor) + " | Saldo: R$ " + to_string(saldo));
         cout << "Deposito realizado com sucesso!\n";
     }
 
