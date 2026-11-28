@@ -103,6 +103,56 @@ public:
         cout << " | Cheque Especial: R$ " << limiteChequeEspecial << "\n";
     }
 };
+
+class ContaPoupanca : public Conta {
+private:
+    double taxaJuros;
+
+public:
+    ContaPoupanca(const string& numero, const string& titular, double saldoInicial, double taxaJuros)
+        : Conta(numero, titular, saldoInicial), taxaJuros(taxaJuros) {}
+
+    bool sacar(double valor) override {
+        if (valor <= 0.0) {
+            cout << "Erro: O valor do saque deve ser positivo.\n";
+            return false;
+        }
+        double saldoAtual = consultarSaldo();
+        if (valor > saldoAtual) {
+            cout << "Saldo insuficiente na conta poupanca. Saldo atual: R$ " << saldoAtual << "\n";
+            adicionarHistorico("Tentativa de saque falhou (Poupanca): R$ " + to_string(valor));
+            return false;
+        }
+
+        double novoSaldo = saldoAtual - valor;
+        definirSaldo(novoSaldo);
+        adicionarHistorico("Saque (Poupanca): -R$ " + to_string(valor) + " | Saldo: R$ " + to_string(novoSaldo));
+        cout << "Saque realizado com sucesso!\n";
+        return true;
+    }
+
+    void aplicarJuros() {
+        if (taxaJuros <= 0.0) {
+            cout << "Taxa de juros nao configurada ou igual a zero.\n";
+            return;
+        }
+        double saldoAtual = consultarSaldo();
+        double rendimento = saldoAtual * taxaJuros;
+        double novoSaldo = saldoAtual + rendimento;
+
+        definirSaldo(novoSaldo);
+        adicionarHistorico("Aplicacao de juros (" + to_string(taxaJuros * 100.0) + "%): +R$ " +
+                           to_string(rendimento) + " | Novo saldo: R$ " + to_string(novoSaldo));
+        cout << "Juros aplicados! Rendimento: R$ " << rendimento << "\n";
+    }
+
+    void exibirDados() const override {
+        cout << "[Conta Poupanca] ";
+        Conta::exibirDados();
+        cout << " | Taxa de Juros: " << (taxaJuros * 100.0) << "%\n";
+    }
+};
+
 void limparEntrada() {
     cin.clear();
     cin.ignore(10000, '\n');
