@@ -67,3 +67,39 @@ public:
         }
     }
 };
+
+class ContaCorrente : public Conta {
+private:
+    double limiteChequeEspecial;
+
+public:
+    ContaCorrente(const string& numero, const string& titular, double saldoInicial, double limiteChequeEspecial)
+        : Conta(numero, titular, saldoInicial), limiteChequeEspecial(limiteChequeEspecial) {}
+
+    bool sacar(double valor) override {
+        if (valor <= 0.0) {
+            cout << "Erro: O valor do saque deve ser positivo.\n";
+            return false;
+        }
+        double saldoAtual = consultarSaldo();
+        if (valor > saldoAtual + limiteChequeEspecial) {
+            cout << "Saldo insuficiente (incluindo cheque especial de R$ " << limiteChequeEspecial << ").\n";
+            adicionarHistorico("Tentativa de saque falhou: R$ " + to_string(valor));
+            return false;
+        }
+
+        double novoSaldo = saldoAtual - valor;
+        definirSaldo(novoSaldo);
+
+        string obs = (novoSaldo < 0.0) ? " (usando cheque especial)" : "";
+        adicionarHistorico("Saque (CC): -R$ " + to_string(valor) + obs + " | Saldo: R$ " + to_string(novoSaldo));
+        cout << "Saque realizado com sucesso!\n";
+        return true;
+    }
+
+    void exibirDados() const override {
+        cout << "[Conta Corrente] ";
+        Conta::exibirDados();
+        cout << " | Cheque Especial: R$ " << limiteChequeEspecial << "\n";
+    }
+};
