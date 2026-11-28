@@ -11,15 +11,6 @@ private:
     double saldo;
     vector<string> historico;
 
-protected:
-    void adicionarHistorico(const string& descricao) {
-        historico.push_back(descricao);
-    }
-
-    void definirSaldo(double novoSaldo) {
-        saldo = novoSaldo;
-    }
-
 public:
     Conta(const string& numero, const string& titular, double saldoInicial = 0.0)
         : numero(numero), titular(titular), saldo(saldoInicial) {
@@ -34,6 +25,14 @@ public:
 
     string getNumero() const { return numero; }
     string getTitular() const { return titular; }
+
+    void adicionarHistorico(const string& descricao) {
+        historico.push_back(descricao);
+    }
+
+    void definirSaldo(double novoSaldo) {
+        saldo = novoSaldo;
+    }
 
     virtual void depositar(double valor) {
         if (valor <= 0.0) {
