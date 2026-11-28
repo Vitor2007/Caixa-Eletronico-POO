@@ -116,3 +116,172 @@ Conta* buscarConta(const vector<Conta*>& contas, const string& numero) {
     }
     return nullptr;
 }
+
+int main() {
+    vector<Conta*> contas;
+    int opcao = 0;
+
+    do {
+        cout << "\n================ CAIXA ELETRONICO ================\n";
+        cout << "1. Cadastrar Conta Corrente\n";
+        cout << "2. Cadastrar Conta Poupanca\n";
+        cout << "3. Depositar\n";
+        cout << "4. Sacar\n";
+        cout << "5. Consultar Saldo e Dados\n";
+        cout << "6. Aplicar Juros (Conta Poupanca)\n";
+        cout << "7. Exibir Historico de Transacoes\n";
+        cout << "8. Listar Todas as Contas\n";
+        cout << "0. Sair\n";
+        cout << "Escolha uma opcao: ";
+
+        if (!(cin >> opcao)) {
+            cout << "Entrada invalida. Digite um numero.\n";
+            limparEntrada();
+            continue;
+        }
+        limparEntrada();
+
+        switch (opcao) {
+            case 1: {
+                string numero, titular;
+                double saldoInicial, limite;
+                cout << "Numero da conta: ";
+                getline(cin, numero);
+                if (buscarConta(contas, numero) != nullptr) {
+                    cout << "Ja existe uma conta com esse numero.\n";
+                    break;
+                }
+                cout << "Nome do titular: ";
+                getline(cin, titular);
+                cout << "Saldo inicial: R$ ";
+                cin >> saldoInicial;
+                cout << "Limite do cheque especial: R$ ";
+                cin >> limite;
+                limparEntrada();
+
+                contas.push_back(new ContaCorrente(numero, titular, saldoInicial, limite));
+                cout << "Conta Corrente cadastrada com sucesso!\n";
+                break;
+            }
+            case 2: {
+                string numero, titular;
+                double saldoInicial, taxaPercentual;
+                cout << "Numero da conta: ";
+                getline(cin, numero);
+                if (buscarConta(contas, numero) != nullptr) {
+                    cout << "Ja existe uma conta com esse numero.\n";
+                    break;
+                }
+                cout << "Nome do titular: ";
+                getline(cin, titular);
+                cout << "Saldo inicial: R$ ";
+                cin >> saldoInicial;
+                cout << "Taxa de juros (% ao periodo, ex: 2.5): ";
+                cin >> taxaPercentual;
+                limparEntrada();
+
+                contas.push_back(new ContaPoupanca(numero, titular, saldoInicial, taxaPercentual / 100.0));
+                cout << "Conta Poupanca cadastrada com sucesso!\n";
+                break;
+            }
+            case 3: {
+                string numero;
+                double valor;
+                cout << "Numero da conta: ";
+                getline(cin, numero);
+                Conta* conta = buscarConta(contas, numero);
+                if (!conta) {
+                    cout << "Conta nao encontrada.\n";
+                    break;
+                }
+                cout << "Valor do deposito: R$ ";
+                cin >> valor;
+                limparEntrada();
+                conta->depositar(valor);
+                break;
+            }
+            case 4: {
+                string numero;
+                double valor;
+                cout << "Numero da conta: ";
+                getline(cin, numero);
+                Conta* conta = buscarConta(contas, numero);
+                if (!conta) {
+                    cout << "Conta nao encontrada.\n";
+                    break;
+                }
+                cout << "Valor do saque: R$ ";
+                cin >> valor;
+                limparEntrada();
+                conta->sacar(valor);
+                break;
+            }
+            case 5: {
+                string numero;
+                cout << "Numero da conta: ";
+                getline(cin, numero);
+                Conta* conta = buscarConta(contas, numero);
+                if (!conta) {
+                    cout << "Conta nao encontrada.\n";
+                    break;
+                }
+                conta->exibirDados();
+                cout << "Saldo atual: R$ " << conta->consultarSaldo() << "\n";
+                break;
+            }
+            case 6: {
+                string numero;
+                cout << "Numero da conta poupanca: ";
+                getline(cin, numero);
+                Conta* conta = buscarConta(contas, numero);
+                if (!conta) {
+                    cout << "Conta nao encontrada.\n";
+                    break;
+                }
+                ContaPoupanca* poupanca = dynamic_cast<ContaPoupanca*>(conta);
+                if (!poupanca) {
+                    cout << "Erro: A aplicacao de juros so e permitida em Conta Poupanca.\n";
+                    break;
+                }
+                poupanca->aplicarJuros();
+                break;
+            }
+            case 7: {
+                string numero;
+                cout << "Numero da conta: ";
+                getline(cin, numero);
+                Conta* conta = buscarConta(contas, numero);
+                if (!conta) {
+                    cout << "Conta nao encontrada.\n";
+                    break;
+                }
+                conta->exibirHistorico();
+                break;
+            }
+            case 8: {
+                if (contas.empty()) {
+                    cout << "Nenhuma conta cadastrada.\n";
+                } else {
+                    cout << "\n--- Contas Cadastradas ---\n";
+                    for (size_t i = 0; i < contas.size(); ++i) {
+                        contas[i]->exibirDados();
+                    }
+                }
+                break;
+            }
+            case 0:
+                cout << "A encerrar o sistema...\n";
+                break;
+            default:
+                cout << "Opcao invalida.\n";
+                break;
+        }
+    } while (opcao != 0);
+
+    for (size_t i = 0; i < contas.size(); ++i) {
+        delete contas[i];
+    }
+    contas.clear();
+
+    return 0;
+}
