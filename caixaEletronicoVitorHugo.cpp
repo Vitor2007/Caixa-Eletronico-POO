@@ -56,6 +56,10 @@ public:
              << " | Saldo: R$ " << saldo;
     }
 
+    virtual void aplicarJuros() {
+        cout << "Erro: A aplicacao de juros so e permitida em Conta Poupanca.\n";
+    }
+
     void exibirHistorico() const {
         cout << "\n--- Historico de Transacoes (Conta " << numero << ") ---\n";
         if (historico.empty()) {
@@ -131,7 +135,7 @@ public:
         return true;
     }
 
-    void aplicarJuros() {
+    void aplicarJuros() override {
         if (taxaJuros <= 0.0) {
             cout << "Taxa de juros nao configurada ou igual a zero.\n";
             return;
@@ -288,12 +292,7 @@ int main() {
                     cout << "Conta nao encontrada.\n";
                     break;
                 }
-                ContaPoupanca* poupanca = dynamic_cast<ContaPoupanca*>(conta);
-                if (!poupanca) {
-                    cout << "Erro: A aplicacao de juros so e permitida em Conta Poupanca.\n";
-                    break;
-                }
-                poupanca->aplicarJuros();
+                conta->aplicarJuros();
                 break;
             }
             case 7: {
