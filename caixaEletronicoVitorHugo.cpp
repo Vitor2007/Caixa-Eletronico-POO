@@ -12,13 +12,9 @@ private:
     vector<string> historico;
 
 public:
-    Conta(const string& numero, const string& titular, double saldoInicial = 0.0)
-        : numero(numero), titular(titular), saldo(saldoInicial) {
-        if (saldoInicial > 0.0) {
-            adicionarHistorico("Abertura de conta com saldo inicial: R$ " + to_string(saldoInicial));
-        } else {
-            adicionarHistorico("Abertura de conta.");
-        }
+    Conta(const string& numero, const string& titular)
+        : numero(numero), titular(titular), saldo(0.0) {
+        adicionarHistorico("Abertura de conta.");
     }
 
     virtual ~Conta() {}
@@ -77,8 +73,8 @@ private:
     double limiteChequeEspecial;
 
 public:
-    ContaCorrente(const string& numero, const string& titular, double saldoInicial, double limiteChequeEspecial)
-        : Conta(numero, titular, saldoInicial), limiteChequeEspecial(limiteChequeEspecial) {}
+    ContaCorrente(const string& numero, const string& titular, double limiteChequeEspecial)
+        : Conta(numero, titular), limiteChequeEspecial(limiteChequeEspecial) {}
 
     bool sacar(double valor) override {
         if (valor <= 0.0) {
@@ -113,8 +109,8 @@ private:
     double taxaJuros;
 
 public:
-    ContaPoupanca(const string& numero, const string& titular, double saldoInicial, double taxaJuros)
-        : Conta(numero, titular, saldoInicial), taxaJuros(taxaJuros) {}
+    ContaPoupanca(const string& numero, const string& titular, double taxaJuros)
+        : Conta(numero, titular), taxaJuros(taxaJuros) {}
 
     bool sacar(double valor) override {
         if (valor <= 0.0) {
@@ -198,7 +194,7 @@ int main() {
         switch (opcao) {
             case 1: {
                 string numero, titular;
-                double saldoInicial, limite;
+                double limite;
                 cout << "Numero da conta: ";
                 getline(cin, numero);
                 if (buscarConta(contas, numero) != nullptr) {
@@ -207,19 +203,17 @@ int main() {
                 }
                 cout << "Nome do titular: ";
                 getline(cin, titular);
-                cout << "Saldo inicial: R$ ";
-                cin >> saldoInicial;
                 cout << "Limite do cheque especial: R$ ";
                 cin >> limite;
                 limparEntrada();
 
-                contas.push_back(new ContaCorrente(numero, titular, saldoInicial, limite));
+                contas.push_back(new ContaCorrente(numero, titular, limite));
                 cout << "Conta Corrente cadastrada com sucesso!\n";
                 break;
             }
             case 2: {
                 string numero, titular;
-                double saldoInicial, taxaPercentual;
+                double taxaPercentual;
                 cout << "Numero da conta: ";
                 getline(cin, numero);
                 if (buscarConta(contas, numero) != nullptr) {
@@ -228,13 +222,11 @@ int main() {
                 }
                 cout << "Nome do titular: ";
                 getline(cin, titular);
-                cout << "Saldo inicial: R$ ";
-                cin >> saldoInicial;
                 cout << "Taxa de juros (% ao periodo, ex: 2.5): ";
                 cin >> taxaPercentual;
                 limparEntrada();
 
-                contas.push_back(new ContaPoupanca(numero, titular, saldoInicial, taxaPercentual / 100.0));
+                contas.push_back(new ContaPoupanca(numero, titular, taxaPercentual / 100.0));
                 cout << "Conta Poupanca cadastrada com sucesso!\n";
                 break;
             }
